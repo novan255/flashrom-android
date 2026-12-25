@@ -963,7 +963,9 @@ public class MainActivity extends AppCompatActivity {
 
             final boolean isSerprog = "serprog".equals(selectedProgrammer);
             if (isSerprog) {
-                log(getString(R.string.str_log_syncing_arduino));
+                log(usbController.requiresSerprogBeacon()
+                        ? getString(R.string.str_log_syncing_arduino)
+                        : getString(R.string.str_log_starting_pty, selectedProgrammer));
             } else {
                 log(getString(R.string.str_log_starting_pty, selectedProgrammer));
             }

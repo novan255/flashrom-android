@@ -84,6 +84,7 @@ public class PtyBridge {
     private Thread threadUsbToMaster = null;
     private volatile boolean masterToUsbReady = false;
     private volatile boolean usbToMasterReady = false;
+    private volatile boolean detectResyncBeacon = true;
     private int baudRate = 57600;
     private LogCallback logCallback = null;
     private android.content.Context context = null;
@@ -101,6 +102,10 @@ public class PtyBridge {
     /** Configura el callback para que los logs del bridge aparezcan en la app */
     public void setLogCallback(LogCallback cb) {
         this.logCallback = cb;
+    }
+
+    public void setResyncBeaconDetectionEnabled(boolean enabled) {
+        detectResyncBeacon = enabled;
     }
 
     private void bridgeLog(String msg) {
@@ -675,19 +680,21 @@ public class PtyBridge {
                                 zeroReads = 0;
                                 diagUsbBytesReceived += n;
 
-                                // Detección de beacon de resincronización (0xAA 0x55)
-                                boolean beaconDetected = false;
-                                for (int i = 0; i < n - 1; i++) {
-                                    if ((buf[i] & 0xFF) == BEACON_BYTE_1 && (buf[i + 1] & 0xFF) == BEACON_BYTE_2) {
-                                        beaconDetected = true;
-                                        break;
+                                if (detectResyncBeacon) {
+                                    // This legacy recovery heuristic is unsafe for arbitrary binary payloads.
+                                    boolean beaconDetected = false;
+                                    for (int i = 0; i < n - 1; i++) {
+                                        if ((buf[i] & 0xFF) == BEACON_BYTE_1 && (buf[i + 1] & 0xFF) == BEACON_BYTE_2) {
+                                            beaconDetected = true;
+                                            break;
+                                        }
                                     }
-                                }
-                                if (beaconDetected) {
-                                    bridgeLog(getString(R.string.str_log_beacon_detected));
-                                    try {
-                                        port.write(new byte[]{0x10}, 1, USB_TIMEOUT_MS);
-                                    } catch (IOException ignored) {}
+                                    if (beaconDetected) {
+                                        bridgeLog(getString(R.string.str_log_beacon_detected));
+                                        try {
+                                            port.write(new byte[]{0x10}, 1, USB_TIMEOUT_MS);
+                                        } catch (IOException ignored) {}
+                                    }
                                 }
 
                                 // Loggear primeros bytes recibidos del Arduino

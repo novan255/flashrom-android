@@ -266,6 +266,7 @@ public class UsbController {
             callback.log(activity.getString(R.string.str_serial_programmer_detected));
             PtyBridge bridge = new PtyBridge();
             bridge.setLogCallback(msg -> callback.log(msg));
+            bridge.setResyncBeaconDetectionEnabled(!PICO_SERPROG_VID_PID.equals(vidPid));
             if (bridge.open(activity, device, usbManager, currentConnection, SERPROG_BAUD)) {
                 ptyBridge = bridge;
                 callback.log(activity.getString(R.string.str_pty_bridge_active_format, ptyBridge.getSlavePath(), SERPROG_BAUD));
