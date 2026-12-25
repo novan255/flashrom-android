@@ -16,13 +16,13 @@ android {
     project.layout.buildDirectory.set(file("/tmp/flashrom"))
     namespace 'com.diamon.curso'
     compileSdk {
-        version = release(37)
+        version = release(36)
     }
 
     defaultConfig {
         applicationId "com.diamon.curso"
         minSdk 23
-        targetSdk 37
+        targetSdk 36
         versionCode 76
         versionName "1.8.1"
 
@@ -64,7 +64,7 @@ android {
         sourceCompatibility JavaVersion.VERSION_11
         targetCompatibility JavaVersion.VERSION_11
     }
-    buildToolsVersion '37.0.0'
+    buildToolsVersion '36.0.0'
     // NDK 30 stable instead of the rc1 the original project pinned.
     ndkVersion '30.0.16248370'
 

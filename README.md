@@ -53,7 +53,7 @@ Only arm64 is built. There is no 32 bit or x86 variant.
 
 ## Building
 
-You need JDK 17 or newer, the Android SDK with platform 37 and build tools 37.0.0,
+You need JDK 17 or newer, the Android SDK with platform 36 and build tools 36.0.0,
 NDK 30.0.16248370 and CMake 4.1.2. Point `local.properties` at your SDK, then:
 
 ```
