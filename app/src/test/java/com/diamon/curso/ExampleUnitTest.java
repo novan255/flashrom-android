@@ -38,5 +38,14 @@ public class ExampleUnitTest {
         // Arduino Uno Serprog (VID:PID comunes de clones CH340 y oficiales)
         assertEquals("serprog", UsbController.USB_AUTO_MAP.get("2341:0043"));
         assertEquals("serprog", UsbController.USB_AUTO_MAP.get("1a86:7523"));
+        // Raspberry Pi Pico USB CDC used by pico-serprog
+        assertEquals("serprog", UsbController.USB_AUTO_MAP.get("2e8a:000a"));
+    }
+
+    @Test
+    public void testSerprogBeaconRequirement() {
+        assertFalse(UsbController.requiresSerprogBeaconForUsbId("2e8a:000a"));
+        assertTrue(UsbController.requiresSerprogBeaconForUsbId("2341:0043"));
+        assertTrue(UsbController.requiresSerprogBeaconForUsbId(null));
     }
 }

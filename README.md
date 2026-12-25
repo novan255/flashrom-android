@@ -37,6 +37,8 @@ Sixteen programmers are compiled in. The ones most people will care about are
 ch341a_spi, ch347_spi, ft2232_spi, dediprog, stlinkv3_spi and jlink_spi. Serial
 programmers work too, including serprog on an Arduino, Bus Pirate and SPIDriver,
 which the app drives through a pseudo terminal bridged to the USB serial port.
+The Raspberry Pi Pico running [pico-serprog](https://github.com/novan255/pico-serprog)
+is also supported over USB CDC; select `serprog` if it is not selected automatically.
 There is also flashrom's dummy programmer for testing the app without any
 hardware attached.
 

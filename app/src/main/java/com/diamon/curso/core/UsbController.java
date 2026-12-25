@@ -23,6 +23,7 @@ import java.util.Map;
 public class UsbController {
     private static final String ACTION_USB_PERMISSION = "com.diamon.curso.USB_PERMISSION";
     private static final int SERPROG_BAUD = 115200;
+    private static final String PICO_SERPROG_VID_PID = "2e8a:000a";
 
     public interface Callback {
         void log(String message);
@@ -37,6 +38,7 @@ public class UsbController {
 
     private UsbDeviceConnection currentConnection;
     private int currentFd = -1;
+    private String currentVidPid;
     private PtyBridge ptyBridge = null;
 
     public static final Map<String, String> USB_AUTO_MAP = new HashMap<String, String>() {{
@@ -76,6 +78,7 @@ public class UsbController {
         // DirtyJTAG
         put("1209:c0ca", "dirtyjtag_spi");
         // Serprog
+        put(PICO_SERPROG_VID_PID, "serprog"); // Raspberry Pi Pico USB CDC (pico-serprog)
         put("2341:0043", "serprog");
         put("2341:0001", "serprog");
         put("1a86:7523", "serprog");
@@ -246,6 +249,7 @@ public class UsbController {
         currentFd = currentConnection.getFileDescriptor();
         String deviceName = device.getProductName() == null ? activity.getString(R.string.str_usb_device) : device.getProductName();
         String vidPid = String.format(Locale.US, "%04x:%04x", device.getVendorId(), device.getProductId());
+        currentVidPid = vidPid;
 
         boolean isRecognized = USB_AUTO_MAP.containsKey(vidPid);
         String autoProg = isRecognized ? USB_AUTO_MAP.get(vidPid) : null;
@@ -287,7 +291,16 @@ public class UsbController {
             currentConnection = null;
         }
         currentFd = -1;
+        currentVidPid = null;
         callback.onDeviceDisconnected();
+    }
+
+    public boolean requiresSerprogBeacon() {
+        return requiresSerprogBeaconForUsbId(currentVidPid);
+    }
+
+    public static boolean requiresSerprogBeaconForUsbId(String vidPid) {
+        return !PICO_SERPROG_VID_PID.equals(vidPid);
     }
 
     public static boolean needsPtyBridge(String prog) {
