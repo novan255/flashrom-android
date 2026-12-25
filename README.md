@@ -60,6 +60,11 @@ NDK 30.0.16248370 and CMake 4.1.2. Point `local.properties` at your SDK, then:
 ./gradlew assembleDebug
 ```
 
+GitHub Actions also builds a debug APK on every push and pull request, and can be
+started manually from the Actions tab. To download it without a computer, open the
+successful **Android build** run and download the `flashrom-android-debug` artifact.
+The APK is signed with Android's debug key.
+
 For a signed release, create `keystore.properties` in the project root with
 `storeFile`, `storePassword`, `keyAlias` and `keyPassword`, then run
 `./gradlew assembleRelease`. Note that `app/build.gradle` redirects the build
