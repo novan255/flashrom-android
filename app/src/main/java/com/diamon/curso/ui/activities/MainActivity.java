@@ -800,10 +800,16 @@ public class MainActivity extends AppCompatActivity {
             
             String safeFileName = fileName.replaceAll("[^a-zA-Z0-9_\\-\\.]", "_");
             if (!safeFileName.isEmpty() && !safeFileName.equals("bios.bin")) {
-                try {
-                    java.nio.file.Files.copy(outFile.toPath(), new File(getFilesDir(), safeFileName).toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                File namedCopy = new File(getFilesDir(), safeFileName);
+                try (InputStream copyIn = new java.io.FileInputStream(outFile);
+                        OutputStream copyOut = new FileOutputStream(namedCopy)) {
+                    byte[] buffer = new byte[8192];
+                    int read;
+                    while ((read = copyIn.read(buffer)) != -1) {
+                        copyOut.write(buffer, 0, read);
+                    }
                 } catch (Exception e) {
-                    log(getString(R.string.str_log_warn_copy_failed));
+                    log(getString(R.string.str_log_warn_copy_failed) + ": " + e.getMessage());
                 }
             }
 
