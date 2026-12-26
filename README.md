@@ -1,5 +1,8 @@
 # flashrom for Android
 
+#This is a fork, Originally it was made for Arduino, this version added support for Raspberry pi pico, [pico-serprog](https://github.com/stacksmashing/pico-serprog):
+https://github.com/stacksmashing/pico-serprog
+
 Read, verify, erase and write SPI flash chips from an Android phone, using a real
 CH341A or similar USB programmer plugged in over OTG.
 
