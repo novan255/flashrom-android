@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
@@ -74,7 +75,9 @@ public class HexViewerActivity extends AppCompatActivity {
                     return;
                 }
                 fileName = dataFile.getName();
-                data = java.nio.file.Files.readAllBytes(dataFile.toPath());
+                try (InputStream input = new FileInputStream(dataFile)) {
+                    data = readStreamToBytes(input);
+                }
             }
 
             if (fileName != null && fileName.toLowerCase().endsWith(".hex")) {
@@ -92,14 +95,18 @@ public class HexViewerActivity extends AppCompatActivity {
         try (InputStream is = getContentResolver().openInputStream(uri)) {
             if (is == null)
                 throw new IllegalStateException(getString(R.string.str_err_open_file));
-            ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-            int nRead;
-            byte[] data = new byte[16384];
-            while ((nRead = is.read(data, 0, data.length)) != -1) {
-                buffer.write(data, 0, nRead);
-            }
-            return buffer.toByteArray();
+            return readStreamToBytes(is);
         }
+    }
+
+    private byte[] readStreamToBytes(InputStream input) throws Exception {
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        int nRead;
+        byte[] data = new byte[16384];
+        while ((nRead = input.read(data, 0, data.length)) != -1) {
+            buffer.write(data, 0, nRead);
+        }
+        return buffer.toByteArray();
     }
 
     private void displayBinary(byte[] data, String name, String biosSource) {
