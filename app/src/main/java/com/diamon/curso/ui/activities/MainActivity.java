@@ -1074,30 +1074,68 @@ public class MainActivity extends AppCompatActivity {
             }
         }
 
-        if (detectedSerialProg != null && usbController.getPtyBridge() != null && usbController.getPtyBridge().isOpen()) {
+        if (detectedSerialProg != null) {
             PtyBridge ptyBridge = usbController.getPtyBridge();
+            if (ptyBridge == null || !ptyBridge.isOpen()) {
+                log(getString(R.string.str_log_warn_pty_not_ready));
+                return;
+            }
+
+            final String[] commandArgs = args;
+            final String programmer = detectedSerialProg;
             if (!ptyBridge.isForwardingActive()) {
-                log(getString(R.string.str_log_starting_pty, detectedSerialProg));
+                log(getString(R.string.str_log_starting_pty, programmer));
+                executor.execute(() -> {
+                    boolean ready = UsbController.isSerprogProgrammer(programmer)
+                            && usbController.requiresSerprogBeacon()
+                            ? ptyBridge.prepareForFlashromSession(8000)
+                            : ptyBridge.prepareForSerialSession();
+                    runOnUiThread(() -> {
+                        if (!ready) {
+                            log(getString(R.string.str_log_err_prepare_serial));
+                            ptyBridge.close();
+                            if (usbController.getPtyBridge() == ptyBridge) {
+                                usbController.closePtyBridge();
+                            }
+                            return;
+                        }
+                        executeCustomFlashromCommand(commandArgs, programmer, ptyBridge);
+                    });
+                });
+                return;
+            }
+
+            executeCustomFlashromCommand(commandArgs, programmer, ptyBridge);
+            return;
+        }
+
+        executeCustomFlashromCommand(args, null, null);
+    }
+
+    private void executeCustomFlashromCommand(String[] args, String detectedSerialProg, PtyBridge ptyBridge) {
+        if (detectedSerialProg != null && ptyBridge != null && ptyBridge.isOpen()) {
+            if (!ptyBridge.isForwardingActive()) {
                 ptyBridge.purge();
                 ptyBridge.startForwarding();
                 log(getString(R.string.str_log_forwarding_active));
             }
 
-            final String bareProgName = detectedSerialProg;
             List<String> argList = new ArrayList<>();
             for (int i = 0; i < args.length; i++) {
-                if ("-p".equals(args[i]) && i + 1 < args.length && (bareProgName.equals(args[i + 1]) || args[i + 1].startsWith(bareProgName + ":"))) {
-                    argList.add("-p");
-                    argList.add(usbController.buildPtyProgrammerParam(bareProgName));
-                    i++;
-                } else {
-                    argList.add(args[i]);
+                if ("-p".equals(args[i]) && i + 1 < args.length) {
+                    String pValue = args[i + 1];
+                    String programmer = pValue.split(":", 2)[0];
+                    if (detectedSerialProg.equals(programmer)) {
+                        argList.add("-p");
+                        argList.add(usbController.buildPtyProgrammerParam(detectedSerialProg));
+                        i++;
+                        continue;
+                    }
                 }
+                argList.add(args[i]);
             }
             args = argList.toArray(new String[0]);
         }
-
-
 
         File preferredFlashromBin = new File(getFilesDir(), "usr/sbin/flashrom");
         if (!preferredFlashromBin.exists()) {
