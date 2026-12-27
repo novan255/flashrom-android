@@ -28,7 +28,7 @@ public class ProgrammerSettingsActivity extends AppCompatActivity {
             "buspirate_spi", "ch341a_spi", "ch347_spi", "dediprog",
             "developerbox_spi", "digilent_spi", "dirtyjtag_spi", "dummy",
             "ft2232_spi", "jlink_spi", "pickit2_spi", "raiden_debug_spi",
-            "serprog", "spidriver", "stlinkv3_spi", "usbblaster_spi"
+            "pico-serprog", "serprog", "spidriver", "stlinkv3_spi", "usbblaster_spi"
     };
 
     private Spinner spinnerProgrammer;

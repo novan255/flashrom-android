@@ -24,6 +24,7 @@ public class UsbController {
     private static final String ACTION_USB_PERMISSION = "com.diamon.curso.USB_PERMISSION";
     private static final int SERPROG_BAUD = 115200;
     private static final String PICO_SERPROG_VID_PID = "2e8a:000a";
+    private static final String PICO_SERPROG_PROGRAMMER = "pico-serprog";
 
     public interface Callback {
         void log(String message);
@@ -78,7 +79,7 @@ public class UsbController {
         // DirtyJTAG
         put("1209:c0ca", "dirtyjtag_spi");
         // Serprog
-        put(PICO_SERPROG_VID_PID, "serprog"); // Raspberry Pi Pico USB CDC (pico-serprog)
+        put(PICO_SERPROG_VID_PID, PICO_SERPROG_PROGRAMMER); // Raspberry Pi Pico USB CDC
         put("2341:0043", "serprog");
         put("2341:0001", "serprog");
         put("1a86:7523", "serprog");
@@ -305,16 +306,24 @@ public class UsbController {
     }
 
     public static boolean needsPtyBridge(String prog) {
-        return "serprog".equals(prog)
+        return isSerprogProgrammer(prog)
                 || "buspirate_spi".equals(prog)
                 || "spidriver".equals(prog);
     }
 
+    public static boolean isSerprogProgrammer(String programmer) {
+        return "serprog".equals(programmer) || PICO_SERPROG_PROGRAMMER.equals(programmer);
+    }
+
+    public static String flashromProgrammerName(String programmer) {
+        return PICO_SERPROG_PROGRAMMER.equals(programmer) ? "serprog" : programmer;
+    }
+
     public String buildPtyProgrammerParam(String programmer) {
         if (ptyBridge == null || !ptyBridge.isOpen())
-            return programmer;
+            return flashromProgrammerName(programmer);
         String devPath = ptyBridge.getSlavePath();
-        if ("serprog".equals(programmer)) {
+        if (isSerprogProgrammer(programmer)) {
             return "serprog:dev=" + devPath + ":" + ptyBridge.getBaudRate();
         } else {
             return programmer + ":dev=" + devPath;

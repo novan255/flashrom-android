@@ -967,7 +967,7 @@ public class MainActivity extends AppCompatActivity {
                 return;
             }
 
-            final boolean isSerprog = "serprog".equals(selectedProgrammer);
+            final boolean isSerprog = UsbController.isSerprogProgrammer(selectedProgrammer);
             if (isSerprog) {
                 log(usbController.requiresSerprogBeacon()
                         ? getString(R.string.str_log_syncing_arduino)
@@ -1065,9 +1065,10 @@ public class MainActivity extends AppCompatActivity {
         for (int i = 0; i < args.length; i++) {
             if ("-p".equals(args[i]) && i + 1 < args.length) {
                 String pVal = args[i + 1];
-                if (pVal.startsWith("serprog") || pVal.startsWith("buspirate_spi") || pVal.startsWith("spidriver")) {
-                    int colon = pVal.indexOf(':');
-                    detectedSerialProg = (colon > 0) ? pVal.substring(0, colon) : pVal;
+                int colon = pVal.indexOf(':');
+                String programmer = (colon > 0) ? pVal.substring(0, colon) : pVal;
+                if (UsbController.needsPtyBridge(programmer)) {
+                    detectedSerialProg = programmer;
                 }
                 break;
             }
@@ -1138,7 +1139,8 @@ public class MainActivity extends AppCompatActivity {
         if (ptyBridge != null && ptyBridge.isOpen()) {
             List<String> argList = new ArrayList<>();
             for (int i = 0; i < args.length; i++) {
-                if ("-p".equals(args[i]) && i + 1 < args.length && UsbController.needsPtyBridge(args[i + 1])) {
+                if ("-p".equals(args[i]) && i + 1 < args.length
+                        && UsbController.needsPtyBridge(args[i + 1].split(":", 2)[0])) {
                     argList.add("-p");
                     String progName = args[i + 1];
                     int colon = progName.indexOf(':');

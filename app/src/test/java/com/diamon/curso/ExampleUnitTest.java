@@ -11,6 +11,7 @@ public class ExampleUnitTest {
     public void testNeedsPtyBridge() {
         // Programadores seriales que requieren puente PTY
         assertTrue(UsbController.needsPtyBridge("serprog"));
+        assertTrue(UsbController.needsPtyBridge("pico-serprog"));
         assertTrue(UsbController.needsPtyBridge("buspirate_spi"));
         assertTrue(UsbController.needsPtyBridge("spidriver"));
 
@@ -39,7 +40,7 @@ public class ExampleUnitTest {
         assertEquals("serprog", UsbController.USB_AUTO_MAP.get("2341:0043"));
         assertEquals("serprog", UsbController.USB_AUTO_MAP.get("1a86:7523"));
         // Raspberry Pi Pico USB CDC used by pico-serprog
-        assertEquals("serprog", UsbController.USB_AUTO_MAP.get("2e8a:000a"));
+        assertEquals("pico-serprog", UsbController.USB_AUTO_MAP.get("2e8a:000a"));
     }
 
     @Test
@@ -47,5 +48,13 @@ public class ExampleUnitTest {
         assertFalse(UsbController.requiresSerprogBeaconForUsbId("2e8a:000a"));
         assertTrue(UsbController.requiresSerprogBeaconForUsbId("2341:0043"));
         assertTrue(UsbController.requiresSerprogBeaconForUsbId(null));
+    }
+
+    @Test
+    public void testPicoSerprogUsesFlashromSerprogDriver() {
+        assertTrue(UsbController.isSerprogProgrammer("serprog"));
+        assertTrue(UsbController.isSerprogProgrammer("pico-serprog"));
+        assertEquals("serprog", UsbController.flashromProgrammerName("pico-serprog"));
+        assertEquals("serprog", UsbController.flashromProgrammerName("serprog"));
     }
 }
