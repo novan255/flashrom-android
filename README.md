@@ -1,6 +1,6 @@
 # flashrom for Android
 
-#This is a fork, Originally it was made for Arduino, this version added support for Raspberry pi pico, [pico-serprog](https://github.com/stacksmashing/pico-serprog):
+#This version is a fork to add support for Raspberry pi pico, pico-serprog firmware:
 
 https://github.com/stacksmashing/pico-serprog
 
