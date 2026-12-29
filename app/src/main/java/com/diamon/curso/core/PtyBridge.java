@@ -189,7 +189,9 @@ public class PtyBridge {
             }
         }
         if (targetDriver == null || targetDriver.getPorts().isEmpty()) {
-            Log.e(TAG, "No se encontró driver USB-Serial para el dispositivo: " + device.getDeviceName());
+            String message = "No USB-serial driver found for device: " + device.getDeviceName();
+            Log.e(TAG, message);
+            bridgeLog(message);
             cleanupPty();
             return false;
         }
@@ -206,7 +208,9 @@ public class PtyBridge {
             usbPort.setRTS(false);
             findEndpoints(device);
         } catch (IOException e) {
-            Log.e(TAG, "Error abriendo UsbSerialPort: " + e.getMessage());
+            String message = "Opening USB serial port failed: " + e.getMessage();
+            Log.e(TAG, message);
+            bridgeLog(message);
             cleanupPty();
             return false;
         }
