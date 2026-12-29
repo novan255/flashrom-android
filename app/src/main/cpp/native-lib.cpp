@@ -7,6 +7,7 @@
 #include <termios.h>
 #include <poll.h>
 #include <errno.h>
+#include <string.h>
 #include <android/log.h>
 
 #define LOG_TAG "FlashromJNI"
@@ -76,27 +77,40 @@ Java_com_diamon_curso_core_FlashromExecutor_closeDupedFd(JNIEnv *env, jclass cla
  */
 extern "C" JNIEXPORT jobjectArray JNICALL
 Java_com_diamon_curso_core_PtyBridge_createPty(JNIEnv *env, jclass clazz) {
+    auto errorResult = [env](const char *operation) -> jobjectArray {
+        int error = errno;
+        std::string message = std::string(operation) + " failed: errno="
+                + std::to_string(error) + " (" + strerror(error) + ")";
+        jclass stringClass = env->FindClass("java/lang/String");
+        jobjectArray result = env->NewObjectArray(2, stringClass, nullptr);
+        env->SetObjectArrayElement(result, 1, env->NewStringUTF(message.c_str()));
+        return result;
+    };
+
     // Abrir el master PTY
     int masterFd = posix_openpt(O_RDWR | O_NOCTTY);
     if (masterFd < 0) {
         LOGE("posix_openpt falló: errno=%d", errno);
-        return nullptr;
+        return errorResult("posix_openpt");
     }
     if (grantpt(masterFd) != 0) {
         LOGE("grantpt falló: errno=%d", errno);
+        jobjectArray result = errorResult("grantpt");
         close(masterFd);
-        return nullptr;
+        return result;
     }
     if (unlockpt(masterFd) != 0) {
         LOGE("unlockpt falló: errno=%d", errno);
+        jobjectArray result = errorResult("unlockpt");
         close(masterFd);
-        return nullptr;
+        return result;
     }
     const char *slavePath = ptsname(masterFd);
     if (slavePath == nullptr) {
         LOGE("ptsname falló: errno=%d", errno);
+        jobjectArray result = errorResult("ptsname");
         close(masterFd);
-        return nullptr;
+        return result;
     }
 
     // ── CRÍTICO: poner el PTY en modo RAW (binario puro) ──────────────

@@ -156,8 +156,11 @@ public class PtyBridge {
 
         // 1. Crear PTY
         String[] ptyResult = createPty();
-        if (ptyResult == null || ptyResult.length < 2) {
-            Log.e(TAG, "createPty() falló: posix_openpt no disponible en este kernel.");
+        if (ptyResult == null || ptyResult.length < 2 || ptyResult[0] == null) {
+            String reason = ptyResult != null && ptyResult.length > 1
+                    ? ptyResult[1] : "No error details were returned.";
+            Log.e(TAG, "PTY creation failed: " + reason);
+            bridgeLog("PTY creation failed: " + reason);
             return false;
         }
         try {

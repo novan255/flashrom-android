@@ -963,7 +963,6 @@ public class MainActivity extends AppCompatActivity {
             PtyBridge ptyBridge = usbController.getPtyBridge();
             if (ptyBridge == null || !ptyBridge.isOpen()) {
                 log(getString(R.string.str_log_warn_pty_not_ready));
-                action.run();
                 return;
             }
 
@@ -1163,6 +1162,13 @@ public class MainActivity extends AppCompatActivity {
         if (!usbController.isConnected() && !isDummyProgrammer()) {
             log(getString(R.string.str_err_logical_usb_lost));
             return;
+        }
+        if (UsbController.needsPtyBridge(selectedProgrammer)) {
+            PtyBridge bridge = usbController.getPtyBridge();
+            if (bridge == null || !bridge.isOpen()) {
+                log(getString(R.string.str_log_warn_pty_not_ready));
+                return;
+            }
         }
 
         for (int i = 0; i < args.length; i++) {
